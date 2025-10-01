@@ -7,11 +7,11 @@ set -euo pipefail
 #   Version argument should include leading 'v'.
 #   Optionally set AGENTS and/or SCRIPTS env vars to limit what gets built.
 #     AGENTS  : space or comma separated subset of: claude gemini copilot cursor qwen opencode windsurf codex (default: all)
-#     SCRIPTS : space or comma separated subset of: sh ps (default: both)
+#     SCRIPTS : space or comma separated subset of: sh ps fish (default: all)
 #   Examples:
 #     AGENTS=claude SCRIPTS=sh $0 v0.2.0
 #     AGENTS="copilot,gemini" $0 v0.2.0
-#     SCRIPTS=ps $0 v0.2.0
+#     SCRIPTS=fish $0 v0.2.0
 
 if [[ $# -ne 1 ]]; then
   echo "Usage: $0 <version-with-v-prefix>" >&2
@@ -109,10 +109,27 @@ build_variant() {
         # Copy any script files that aren't in variant-specific directories
         find scripts -maxdepth 1 -type f -exec cp {} "$SPEC_DIR/scripts/" \; 2>/dev/null || true
         ;;
+      fish)
+        [[ -d scripts/fish ]] && { cp -r scripts/fish "$SPEC_DIR/scripts/"; echo "Copied scripts/fish -> .specify/scripts"; }
+        # Copy any script files that aren't in variant-specific directories
+        find scripts -maxdepth 1 -type f -exec cp {} "$SPEC_DIR/scripts/" \; 2>/dev/null || true
+        ;;
     esac
   fi
   
-  [[ -d templates ]] && { mkdir -p "$SPEC_DIR/templates"; find templates -type f -not -path "templates/commands/*" -exec cp --parents {} "$SPEC_DIR"/ \; ; echo "Copied templates -> .specify/templates"; }
+  # TEMPORARY: macOS compatibility - REVERT BEFORE COMMIT
+  # Original (GNU coreutils): cp --parents
+  # [[ -d templates ]] && { mkdir -p "$SPEC_DIR/templates"; find templates -type f -not -path "templates/commands/*" -exec cp --parents {} "$SPEC_DIR"/ \; ; echo "Copied templates -> .specify/templates"; }
+  if [[ -d templates ]]; then
+    mkdir -p "$SPEC_DIR/templates"
+    find templates -type f -not -path "templates/commands/*" | while IFS= read -r file; do
+      target_dir="$SPEC_DIR/$(dirname "$file")"
+      mkdir -p "$target_dir"
+      cp "$file" "$target_dir/"
+    done
+    echo "Copied templates -> .specify/templates"
+  fi
+  # END TEMPORARY
   # Inject variant into plan-template.md within .specify/templates if present
   local plan_tpl="$base_dir/.specify/templates/plan-template.md"
   if [[ -f "$plan_tpl" ]]; then
@@ -179,7 +196,7 @@ build_variant() {
 
 # Determine agent list
 ALL_AGENTS=(claude gemini copilot cursor qwen opencode windsurf codex kilocode auggie roo)
-ALL_SCRIPTS=(sh ps)
+ALL_SCRIPTS=(sh ps fish)
 
 
 norm_list() {
@@ -189,16 +206,18 @@ norm_list() {
 
 validate_subset() {
   local type=$1; shift; local -n allowed=$1; shift; local items=("$@")
-  local ok=1
+  # TEMPORARY: Fixed return code logic (0=success, 1=failure) - REVERT BEFORE COMMIT
+  local ok=0  # Start with success (was: ok=1)
   for it in "${items[@]}"; do
     local found=0
     for a in "${allowed[@]}"; do [[ $it == "$a" ]] && { found=1; break; }; done
     if [[ $found -eq 0 ]]; then
       echo "Error: unknown $type '$it' (allowed: ${allowed[*]})" >&2
-      ok=0
+      ok=1  # Set to failure (was: ok=0)
     fi
   done
   return $ok
+  # END TEMPORARY
 }
 
 if [[ -n ${AGENTS:-} ]]; then

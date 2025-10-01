@@ -9,6 +9,7 @@
 </p>
 
 [![Release](https://github.com/github/spec-kit/actions/workflows/release.yml/badge.svg)](https://github.com/github/spec-kit/actions/workflows/release.yml)
+[![Tests](https://github.com/github/spec-kit/actions/workflows/test.yml/badge.svg)](https://github.com/github/spec-kit/actions/workflows/test.yml)
 
 ---
 
@@ -152,7 +153,7 @@ The `specify` command supports the following options:
 |------------------------|----------|------------------------------------------------------------------------------|
 | `<project-name>`       | Argument | Name for your new project directory (optional if using `--here`, or use `.` for current directory) |
 | `--ai`                 | Option   | AI assistant to use: `claude`, `gemini`, `copilot`, `cursor`, `qwen`, `opencode`, `codex`, `windsurf`, `kilocode`, `auggie`, or `roo` |
-| `--script`             | Option   | Script variant to use: `sh` (bash/zsh) or `ps` (PowerShell)                 |
+| `--script`             | Option   | Script variant to use: `sh` (bash/zsh), `ps` (PowerShell), or `fish` (fish shell) |
 | `--ignore-agent-tools` | Flag     | Skip checks for AI agent tools like Claude Code                             |
 | `--no-git`             | Flag     | Skip git repository initialization                                          |
 | `--here`               | Flag     | Initialize project in the current directory instead of creating a new one   |
@@ -178,6 +179,9 @@ specify init my-project --ai windsurf
 
 # Initialize with PowerShell scripts (Windows/cross-platform)
 specify init my-project --ai copilot --script ps
+
+# Initialize with fish shell scripts
+specify init my-project --ai copilot --script fish
 
 # Initialize in current directory
 specify init . --ai copilot
@@ -268,6 +272,7 @@ Our research and experimentation focus on:
 ## 🔧 Prerequisites
 
 - **Linux/macOS** (or WSL2 on Windows)
+- **Shell**: Bash/Zsh (default on Linux/macOS), PowerShell (Windows), or [Fish Shell](https://fishshell.com/) (optional)
 - AI coding agent: [Claude Code](https://www.anthropic.com/claude-code), [GitHub Copilot](https://code.visualstudio.com/), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [Cursor](https://cursor.sh/), [Qwen CLI](https://github.com/QwenLM/qwen-code), [opencode](https://opencode.ai/), [Codex CLI](https://github.com/openai/codex), or [Windsurf](https://windsurf.com/)
 - [uv](https://docs.astral.sh/uv/) for package management
 - [Python 3.11+](https://www.python.org/downloads/)
